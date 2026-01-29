@@ -1,0 +1,22 @@
+[Unit]
+Description=Pure vVOL VMware to Proxmox Migrator Backend
+After=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/migrator/backend
+Environment="PATH=/opt/migrator/backend/venv/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/opt/migrator/backend/venv/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --ssl-keyfile /opt/migrator/ssl/server.key --ssl-certfile /opt/migrator/ssl/server.crt
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Graceful shutdown timeout
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target
+

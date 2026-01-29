@@ -1,0 +1,21 @@
+# Prevent LVM and kpartx from scanning Pure Storage migration LUNs
+# These are temporary LUNs attached during VMware-to-Proxmox migration
+# and may contain LVM VGs from the source VM that we don't want activated.
+#
+# Pure Storage WWNs start with 3624a9370 (NAA prefix + Pure OUI)
+# Migration volumes are named with pattern: vvol-migrate-*
+#
+# Install: Copy to /etc/udev/rules.d/ on all Proxmox nodes
+# Reload: udevadm control --reload-rules && udevadm trigger
+
+# Match Pure Storage multipath devices by their WWN pattern
+# Skip LVM scanning and partition probing for these devices
+SUBSYSTEM=="block", ENV{DM_UUID}=="mpath-3624a9370*", ENV{LVM_SKIP}="1"
+SUBSYSTEM=="block", ENV{DM_UUID}=="mpath-3624a9370*", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{DM_UUID}=="mpath-3624a9370*", ENV{SYSTEMD_READY}="0"
+
+# Also match the partition devices created by kpartx
+SUBSYSTEM=="block", ENV{DM_UUID}=="part*-mpath-3624a9370*", ENV{LVM_SKIP}="1"
+SUBSYSTEM=="block", ENV{DM_UUID}=="part*-mpath-3624a9370*", ENV{UDISKS_IGNORE}="1"
+SUBSYSTEM=="block", ENV{DM_UUID}=="part*-mpath-3624a9370*", ENV{SYSTEMD_READY}="0"
+
